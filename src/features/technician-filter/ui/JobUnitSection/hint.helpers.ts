@@ -14,7 +14,7 @@ type HintMessage = (typeof HINT_MESSAGES)[HintMessageKey];
 type InstallationAndSelectionChecksResult = {
   isWasherSelectedAndCanBeInstalled: boolean;
   isDryerSelectedAndCanBeInstalled: boolean;
-  isStoveSelectedAndCanBeInstalled: boolean;
+  isStoveSelectedAndCanBeGasAndInstalled: boolean;
   isBuiltInOvenSelectedAndCanBeInstalled: boolean;
   isFridgeSelectedAndCanBeInstalled: boolean;
 };
@@ -38,7 +38,7 @@ const getInstallationAndSelectionChecks = (
   const result: InstallationAndSelectionChecksResult = {
     isWasherSelectedAndCanBeInstalled: false,
     isDryerSelectedAndCanBeInstalled: false,
-    isStoveSelectedAndCanBeInstalled: false,
+    isStoveSelectedAndCanBeGasAndInstalled: false,
     isBuiltInOvenSelectedAndCanBeInstalled: false,
     isFridgeSelectedAndCanBeInstalled: false,
   };
@@ -56,8 +56,10 @@ const getInstallationAndSelectionChecks = (
         break;
 
       case "stove-range":
-        result.isStoveSelectedAndCanBeInstalled =
-          selectedUnitSlugsSet.has("stove-range") && unit.can_be_installed;
+        result.isStoveSelectedAndCanBeGasAndInstalled =
+          selectedUnitSlugsSet.has("stove-range") &&
+          unit.can_be_installed &&
+          unit.can_be_gas;
         break;
 
       case "built-in-oven":
@@ -99,7 +101,8 @@ export const getHintMessage = (
     (filter.isStacked &&
       (installationChecks.isDryerSelectedAndCanBeInstalled ||
         installationChecks.isWasherSelectedAndCanBeInstalled)) ||
-    (filter.isGas && installationChecks.isStoveSelectedAndCanBeInstalled) ||
+    (filter.isGas &&
+      installationChecks.isStoveSelectedAndCanBeGasAndInstalled) ||
     installationChecks.isBuiltInOvenSelectedAndCanBeInstalled ||
     installationChecks.isFridgeSelectedAndCanBeInstalled;
 
