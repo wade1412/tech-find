@@ -17,6 +17,7 @@
     "test:e2e:smoke": "playwright test e2e/service-zone-lifecycle.spec.ts e2e/user-management-lifecycle.spec.ts",
     "test:e2e:user-management-smoke": "playwright test e2e/user-management-lifecycle.spec.ts",
     "test:e2e:ui": "playwright test --ui",
+    "test:e2e:local": "supabase start && supabase migration up --local && npm run test:e2e:prepare && npm run test:e2e:setup && npm run test:e2e",
     "demo:prepare": "node scripts/prepare-demo-env.mjs",
     "demo:reset": "supabase db reset && npm run demo:prepare && npm run demo:setup-users",
     "demo:setup-users": "node scripts/setup-demo-users.mjs",

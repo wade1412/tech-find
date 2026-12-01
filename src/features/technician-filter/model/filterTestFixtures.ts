@@ -4,7 +4,10 @@ type ParamsOverrides = Partial<Omit<FilterTechniciansParams, "filter">> & {
   filter?: Partial<FilterState>;
 };
 
-const defaultFilter: FilterState = {
+type FilterStateOverrides = Partial<FilterState>;
+type MakeFilterFactory = (overrides?: FilterStateOverrides) => FilterState;
+
+const DEFAULT_FILTER: FilterState = {
   unitSlugs: [],
   brandSlugs: [],
   specificIssueSlugs: [],
@@ -14,6 +17,10 @@ const defaultFilter: FilterState = {
   isStacked: false,
   sort: "default.asc",
   zone: "",
+};
+
+export const makeFilterState: MakeFilterFactory = (overrides = {}) => {
+  return { ...DEFAULT_FILTER, ...overrides };
 };
 
 export const makeFilterParams = (
@@ -38,7 +45,7 @@ export const makeFilterParams = (
     ...params,
 
     filter: {
-      ...defaultFilter,
+      ...DEFAULT_FILTER,
       ...filter,
     },
   };

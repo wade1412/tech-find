@@ -1,8 +1,10 @@
-const skeletonLength = 6;
+import { unitSelectorGrid } from "../../../shared/styles/styles";
+
+const skeletonLength = 8;
 
 function UnitSkeleton() {
   return (
-    <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
+    <div className={unitSelectorGrid}>
       {[...Array(skeletonLength)].map((_, i) => (
         <div
           key={i}
