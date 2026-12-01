@@ -1,6 +1,7 @@
 import UnitCard from "../../../../entities/unit/ui/UnitCard";
 import UnitSkeleton from "../../../../entities/unit/ui/UnitSkeleton";
 import { useUnitsQuery } from "../../../../entities/unit/useUnitsQuery";
+import { unitSelectorGrid } from "../../../../shared/styles/styles";
 import ErrorMessage from "../../../../shared/ui/ErrorMessage";
 import type { FilterState } from "../../model/filter.types";
 import {
@@ -44,7 +45,7 @@ function UnitSelector({ filter, toggleUnit, clearUnits }: UnitSelectorProps) {
       </div>
 
       {/* Units Grid */}
-      <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-4">
+      <div className={unitSelectorGrid}>
         {data && data.length > 0 ? (
           data.map((unit) => {
             const isSelected = filter.unitSlugs.includes(unit.slug);

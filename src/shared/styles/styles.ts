@@ -98,3 +98,8 @@ export const archiveEntityButtonStyle =
 
 export const fallbackMessageBoxStyle =
   "flex w-full max-w-lg flex-col items-center gap-6 rounded-2xl border border-zinc-200/80 bg-white px-4 py-6 text-center text-zinc-900 shadow-lg shadow-zinc-200/30 md:px-8 md:py-12 dark:border-zinc-800 dark:bg-zinc-900/50 dark:text-zinc-50 dark:shadow-none";
+
+// ------ Units ------
+
+export const unitSelectorGrid =
+  "grid grid-cols-2 gap-1.5 md:grid-cols-3 xl:grid-cols-4";
