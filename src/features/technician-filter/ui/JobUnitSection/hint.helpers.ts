@@ -11,15 +11,17 @@ type HintMessageKey =
 type HintMessageTemplate = Record<HintMessageKey, string>;
 type HintMessage = (typeof HINT_MESSAGES)[HintMessageKey];
 
-type InstallationAndSelectionChecksResult = {
+type CapabilityChecksResult = {
+  isWasherSelectedAndCanBestacked: boolean;
   isWasherSelectedAndCanBeInstalled: boolean;
   isDryerSelectedAndCanBeInstalled: boolean;
+  isStoveSelectedAndCanBeGas: boolean;
   isStoveSelectedAndCanBeGasAndInstalled: boolean;
   isBuiltInOvenSelectedAndCanBeInstalled: boolean;
   isFridgeSelectedAndCanBeInstalled: boolean;
 };
 
-const HINT_MESSAGES: HintMessageTemplate = {
+export const HINT_MESSAGES: HintMessageTemplate = {
   heavyUnitInstallation:
     "A second technician (helper) is required for stacked washer/dryer units, double wall ovens, heavy refrigerators, and gas stoves.",
   stackedWasherService:
@@ -31,13 +33,15 @@ const HINT_MESSAGES: HintMessageTemplate = {
     "Confirm with the customer whether they have a range (oven with cooktop) or a built-in oven, and select the matching unit.",
 };
 
-const getInstallationAndSelectionChecks = (
+const getCapabilityChecks = (
   selectedUnitSlugsSet: Set<string>,
   units: Unit[],
-): InstallationAndSelectionChecksResult => {
-  const result: InstallationAndSelectionChecksResult = {
+): CapabilityChecksResult => {
+  const result: CapabilityChecksResult = {
+    isWasherSelectedAndCanBestacked: false,
     isWasherSelectedAndCanBeInstalled: false,
     isDryerSelectedAndCanBeInstalled: false,
+    isStoveSelectedAndCanBeGas: false,
     isStoveSelectedAndCanBeGasAndInstalled: false,
     isBuiltInOvenSelectedAndCanBeInstalled: false,
     isFridgeSelectedAndCanBeInstalled: false,
@@ -46,16 +50,25 @@ const getInstallationAndSelectionChecks = (
   units.forEach((unit) => {
     switch (unit.slug) {
       case "washer":
+        result.isWasherSelectedAndCanBestacked =
+          selectedUnitSlugsSet.has("washer") && unit.can_be_stacked;
         result.isWasherSelectedAndCanBeInstalled =
-          selectedUnitSlugsSet.has("washer") && unit.can_be_installed;
+          selectedUnitSlugsSet.has("washer") &&
+          unit.can_be_installed &&
+          unit.can_be_stacked;
         break;
 
       case "dryer":
         result.isDryerSelectedAndCanBeInstalled =
-          selectedUnitSlugsSet.has("dryer") && unit.can_be_installed;
+          selectedUnitSlugsSet.has("dryer") &&
+          unit.can_be_installed &&
+          unit.can_be_stacked;
         break;
 
       case "stove-range":
+        result.isStoveSelectedAndCanBeGas =
+          selectedUnitSlugsSet.has("stove-range") && unit.can_be_gas;
+
         result.isStoveSelectedAndCanBeGasAndInstalled =
           selectedUnitSlugsSet.has("stove-range") &&
           unit.can_be_installed &&
@@ -84,39 +97,37 @@ export const getHintMessage = (
   if (!units) return null;
 
   const selectedUnitSlugsSet = new Set(filter.unitSlugs);
-  const isStackedWasherSelected =
-    filter.isStacked && selectedUnitSlugsSet.has("washer");
-  const isGasStoveSelected =
-    selectedUnitSlugsSet.has("stove-range") && filter.isGas;
 
-  const installationChecks = getInstallationAndSelectionChecks(
-    selectedUnitSlugsSet,
-    units,
-  );
+  const capabilityChecks = getCapabilityChecks(selectedUnitSlugsSet, units);
 
   const isMicrowaveSelected = selectedUnitSlugsSet.has("microwave");
   const isStoveOrOvenSelected = selectedUnitSlugsSet.has("stove-range");
 
+  // Check if the current selected units are heavy based on the capability checks
   const isHeavyUnitSelected =
     (filter.isStacked &&
-      (installationChecks.isDryerSelectedAndCanBeInstalled ||
-        installationChecks.isWasherSelectedAndCanBeInstalled)) ||
-    (filter.isGas &&
-      installationChecks.isStoveSelectedAndCanBeGasAndInstalled) ||
-    installationChecks.isBuiltInOvenSelectedAndCanBeInstalled ||
-    installationChecks.isFridgeSelectedAndCanBeInstalled;
+      (capabilityChecks.isDryerSelectedAndCanBeInstalled ||
+        capabilityChecks.isWasherSelectedAndCanBeInstalled)) ||
+    (filter.isGas && capabilityChecks.isStoveSelectedAndCanBeGasAndInstalled) ||
+    capabilityChecks.isBuiltInOvenSelectedAndCanBeInstalled ||
+    capabilityChecks.isFridgeSelectedAndCanBeInstalled;
 
+  // Assigned checks to constants for better readability
   const isHeavyUnitInstallation = filter.isInstallation && isHeavyUnitSelected;
+  const isStackedWasherService =
+    filter.isStacked && capabilityChecks.isWasherSelectedAndCanBestacked;
+  const isGasStoveService =
+    filter.isGas && capabilityChecks.isStoveSelectedAndCanBeGas;
 
   if (isHeavyUnitInstallation) {
     return HINT_MESSAGES.heavyUnitInstallation;
   }
 
-  if (isStackedWasherSelected) {
+  if (isStackedWasherService) {
     return HINT_MESSAGES.stackedWasherService;
   }
 
-  if (isGasStoveSelected) {
+  if (isGasStoveService) {
     return HINT_MESSAGES.gasStove;
   }
 
